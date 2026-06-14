@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher's Desk Calendar 2026–27 | RFSKK</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 11px;
+  background: #f0f0f0;
+  color: #222;
+}
+
+.topbar {
+  background: #1a237e;
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.topbar h1 { font-size: 15px; font-weight: 600; }
+.topbar p  { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+.topbar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.topbar-btns button {
+  background: #fff;
+  color: #1a237e;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 12px;
+}
+.topbar-btns button.secondary {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+.legend-bar {
+  background: #fff;
+  padding: 8px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  font-size: 10.5px;
+}
+.legend-bar strong { font-size: 11px; color: #444; margin-right: 2px; }
+.leg { display: flex; align-items: center; gap: 4px; }
+.leg-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+.months-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+  padding: 14px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.month-card {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.month-header {
+  background: #1a237e;
+  color: #fff;
+  padding: 9px 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.month-header h2 { font-size: 14px; font-weight: 600; }
+.term-badge {
+  background: rgba(255,255,255,0.2);
+  font-size: 9.5px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-left: 0.5px solid #e0e0e0;
+  border-top: 0.5px solid #e0e0e0;
+}
+
+.day-header {
+  background: #e8eaf6;
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #3949ab;
+  border-right: 0.5px solid #e0e0e0;
+  border-bottom: 0.5px solid #e0e0e0;
+}
+.day-header.sun-hdr { color: #c62828; background: #fce4ec; }
+.day-header.sat-hdr { color: #1565c0; background: #e3f2fd; }
+
+.day-cell {
+  border-right: 0.5px solid #e0e0e0;
+  border-bottom: 0.5px solid #e0e0e0;
+  padding: 3px 3px 2px;
+  min-height: 68px;
+  vertical-align: top;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.day-cell:hover { background: #f5f5f5 !important; }
+.day-cell.sunday { background: #fff5f5; }
+.day-cell.saturday { background: #f3f6ff; }
+.day-cell.holiday { background: #fff8e1; }
+.day-cell.vacation { background: #fce4ec; }
+.day-cell.empty { background: #f9f9f9; min-height: 68px; cursor: default; }
+.day-cell.empty:hover { background: #f9f9f9 !important; }
+
+.day-num {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #333;
+  display: block;
+  margin-bottom: 1px;
+  line-height: 1.3;
+}
+.day-cell.sunday .day-num { color: #c62828; }
+.day-cell.saturday .day-num { color: #1565c0; }
+
+.event-pill {
+  display: block;
+  font-size: 8px;
+  line-height: 1.25;
+  padding: 1px 3px;
+  border-radius: 3px;
+  margin-bottom: 1px;
+  font-weight: 500;
+  word-break: break-word;
+}
+.ev-ma        { background: #f3e5f5; color: #6a1b9a; }
+.ev-sea       { background: #e8f5e9; color: #1b5e20; }
+.ev-exam      { background: #fff3e0; color: #e65100; }
+.ev-mun       { background: #e0f7fa; color: #006064; }
+.ev-yp        { background: #e8eaf6; color: #283593; }
+.ev-house     { background: #fce4ec; color: #880e4f; }
+.ev-reading   { background: #f9fbe7; color: #33691e; }
+.ev-ptm       { background: #fff8e1; color: #f57f17; }
+.ev-report    { background: #fbe9e7; color: #bf360c; }
+.ev-holiday   { background: #fff9c4; color: #827717; }
+.ev-special   { background: #fce4ec; color: #880e4f; }
+.ev-practical { background: #e0f2f1; color: #004d40; }
+.ev-preboards { background: #fbe9e7; color: #bf360c; }
+.ev-custom    { background: #e8f4fd; color: #0a3d6b; border: 1px solid #b3d7f5; }
+
+.vacation-lbl {
+  font-size: 7.5px;
+  color: #c2185b;
+  font-style: italic;
+  display: block;
+  line-height: 1.2;
+}
+
+/* Edit modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 340px;
+  max-width: 95vw;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+.modal h3 { font-size: 14px; font-weight: 600; color: #1a237e; margin-bottom: 14px; }
+.modal label { font-size: 11px; color: #555; display: block; margin-bottom: 4px; margin-top: 10px; }
+.modal textarea {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 80px;
+  outline: none;
+}
+.modal textarea:focus { border-color: #3949ab; }
+.modal select {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+}
+.modal select:focus { border-color: #3949ab; }
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.modal-btns button {
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.btn-save { background: #1a237e; color: #fff; }
+.btn-cancel { background: #eee; color: #333; }
+.btn-clear { background: #fbe9e7; color: #bf360c; margin-right: auto; }
+
+/* Custom events list inside cell */
+.custom-events-wrapper { margin-top: 1px; }
+
+/* Events summary strip */
+.month-events-list {
+  border-top: 1px solid #e8e8e8;
+  padding: 7px 11px;
+  background: #fafafa;
+}
+.month-events-list h4 {
+  font-size: 9.5px;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.event-list-item {
+  display: flex; align-items: flex-start; gap: 5px;
+  margin-bottom: 2px; font-size: 9px; line-height: 1.3;
+}
+.eli-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; margin-top: 2px; }
+
+.edit-hint {
+  font-size: 9px;
+  color: #aaa;
+  text-align: right;
+  padding: 3px 10px 4px;
+  font-style: italic;
+  background: #fafafa;
+  border-top: 0.5px solid #eee;
+}
+
+@media print {
+  body { background: #fff; }
+  .topbar, .legend-bar, .edit-hint, .modal-overlay { display: none !important; }
+  .months-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px;
+    max-width: 100%;
+  }
+  .month-card { box-shadow: none; border: 0.5px solid #bbb; }
+  .day-cell { min-height: 60px; cursor: default; }
+  .day-cell:hover { background: inherit !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>📅 Teacher's Desk Calendar — AY 2026–27</h1>
+    <p>Reliance Foundation School, Koparkhairane &nbsp;|&nbsp; CT: 9B &nbsp;|&nbsp; English (9 & 10), Social Science (6B) &nbsp;|&nbsp; House Master: Hawk House</p>
+  </div>
+  <div class="topbar-btns">
+    <button class="secondary" onclick="clearAllCustom()">🗑 Clear my notes</button>
+    <button onclick="window.print()">🖨️ Print calendar</button>
+  </div>
+</div>
+
+<div class="legend-bar">
+  <strong>Legend:</strong>
+  <div class="leg"><div class="leg-dot" style="background:#f3e5f5;border:1px solid #6a1b9a"></div>Multiple Assessment</div>
+  <div class="leg"><div class="leg-dot" style="background:#e8f5e9;border:1px solid #1b5e20"></div>SEA</div>
+  <div class="leg"><div class="leg-dot" style="background:#fff3e0;border:1px solid #e65100"></div>Exam / Test</div>
+  <div class="leg"><div class="leg-dot" style="background:#e0f7fa;border:1px solid #006064"></div>MUN</div>
+  <div class="leg"><div class="leg-dot" style="background:#e8eaf6;border:1px solid #283593"></div>Youth Parliament</div>
+  <div class="leg"><div class="leg-dot" style="background:#fce4ec;border:1px solid #880e4f"></div>House Competition</div>
+  <div class="leg"><div class="leg-dot" style="background:#f9fbe7;border:1px solid #33691e"></div>Reading Prog.</div>
+  <div class="leg"><div class="leg-dot" style="background:#fff8e1;border:1px solid #f57f17"></div>PTM</div>
+  <div class="leg"><div class="leg-dot" style="background:#fbe9e7;border:1px solid #bf360c"></div>Report / Pre-Board</div>
+  <div class="leg"><div class="leg-dot" style="background:#fff9c4;border:1px solid #827717"></div>Holiday</div>
+  <div class="leg"><div class="leg-dot" style="background:#e0f2f1;border:1px solid #004d40"></div>Practical</div>
+  <div class="leg"><div class="leg-dot" style="background:#e8f4fd;border:1px solid #0a3d6b"></div>✏️ My notes</div>
+  <span style="color:#aaa;font-size:10px;margin-left:4px">— click any date to add/edit notes</span>
+</div>
+
+<div class="months-container" id="calendar-root"></div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h3 id="modal-title">Edit notes</h3>
+    <label>Event / note text</label>
+    <textarea id="modal-text" placeholder="Type your note here…"></textarea>
+    <label>Category</label>
+    <select id="modal-type">
+      <option value="ev-custom">📝 My note</option>
+      <option value="ev-ptm">👨‍👩‍👧 PTM</option>
+      <option value="ev-exam">📋 Exam / Test</option>
+      <option value="ev-ma">🔵 Multiple Assessment</option>
+      <option value="ev-sea">🌿 SEA</option>
+      <option value="ev-house">🦅 House Competition</option>
+      <option value="ev-mun">🌐 MUN</option>
+      <option value="ev-reading">📚 Reading Programme</option>
+      <option value="ev-special">⭐ Special Event</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-clear" onclick="clearDayNotes()">Clear notes</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE ────────────────────────────────────────────────────────
+const STORAGE_KEY = 'rfskk_cal_2627_notes';
+function loadNotes() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function saveNotes(obj) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }
+  catch(e){}
+}
+let userNotes = loadNotes(); // { 'YYYY-MM-DD': [{text,type},...] }
+
+// ── MASTER EVENT DATA ──────────────────────────────────────────────
+const EVENTS = [];
+function fmt(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function add(y,m,d,label,type){ EVENTS.push({date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,label,type}); }
+function addRange(sy,sm,sd,ey,em,ed,label,type){
+  let s=new Date(sy,sm-1,sd),e=new Date(ey,em-1,ed);
+  for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){
+    // skip Sundays
+    if(d.getDay()!==0) EVENTS.push({date:fmt(d),label,type});
+  }
+}
+
+// HOLIDAYS
+const HOLIDAYS = {
+  '2026-04-03':'Good Friday','2026-04-14':'Ambedkar Jayanti',
+  '2026-05-01':'Maharashtra Day / Buddha Purnima','2026-06-26':'Muharram',
+  '2026-08-15':'Independence Day','2026-08-16':'Parsi New Year',
+  '2026-08-26':'Eid-e-Milad','2026-08-28':'Raksha Bandhan',
+  '2026-09-05':'Gokulashtami','2026-09-14':'Ganesh Chaturthi',
+  '2026-09-25':'Ganesh Visarjan','2026-10-02':'Gandhi Jayanti',
+  '2026-10-20':'Dussehra','2026-11-24':'Guru Nanak Jayanti',
+  '2027-01-26':'Republic Day','2027-02-19':'Shivaji Maharaj Jayanti',
+  '2027-03-06':'Mahashivratri','2027-03-09':'Ramzan Eid',
+  '2027-03-22':'Holi','2027-03-26':'Good Friday',
+};
+
+// VACATIONS
+const VACATIONS = {};
+function vacRange(sy,sm,sd,ey,em,ed){
+  let s=new Date(sy,sm-1,sd),e=new Date(ey,em-1,ed);
+  for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)) VACATIONS[fmt(d)]=true;
+}
+vacRange(2026,5,2,2026,6,10);   // Summer
+vacRange(2026,9,14,2026,9,18);  // Ganpati
+vacRange(2026,11,7,2026,11,18); // Diwali
+vacRange(2026,12,25,2027,1,2);  // Christmas
+
+// ASSESSMENTS
+addRange(2026,4,24,2026,4,30,'MA I (IX-X)','ev-ma');
+addRange(2026,7,16,2026,7,23,'SEA I (IX-X)','ev-sea');
+addRange(2026,8,3,2026,8,7,'MA II (IX-X)','ev-ma');
+addRange(2026,11,2,2026,11,6,'MA III (IX-X)','ev-ma');
+addRange(2026,12,15,2026,12,21,'MA IV (IX-X)','ev-ma');
+addRange(2026,11,19,2026,11,30,'SEA II (VI-VIII)','ev-sea');
+addRange(2026,6,22,2026,7,1,'Periodic Test I (VI-X)','ev-exam');
+addRange(2026,9,21,2026,9,24,'Half Yearly Practical (IX-XII)','ev-practical');
+addRange(2026,9,26,2026,10,7,'Half Yearly Exam (VI-XII)','ev-exam');
+addRange(2027,1,4,2027,1,15,'Periodic Test II (IX)','ev-exam');
+addRange(2027,2,15,2027,2,18,'Annual Practical (IX & XI)','ev-practical');
+addRange(2027,2,22,2027,3,10,'Annual Exam (VI-IX)','ev-exam');
+addRange(2026,11,23,2026,12,4,'Pre-Board I (X & XII)','ev-preboards');
+
+// MUN & YOUTH PARLIAMENT — skip if Sunday (4 Jul=Sat, 16 Oct=Fri, 17 Oct=Sat — safe)
+add(2026,7,4,'Youth Parliament (Working Sat)','ev-yp');
+add(2026,10,16,'Inter-School MUN – Day 1','ev-mun');
+add(2026,10,17,'Inter-School MUN – Day 2 (Sat)','ev-mun');
+
+// PTM
+add(2026,8,8,'PTM Term I (X & XII)','ev-ptm');
+add(2026,8,22,'PTM Term I (Nursery–IX & XI)','ev-ptm');
+add(2026,12,19,'PTM Term II (X & XII)','ev-ptm');
+add(2027,1,9,'PTM Term II (Nursery–IX & XI)','ev-ptm');
+add(2027,1,16,'PTM Term II – continued','ev-ptm');
+
+// REPORT CARDS
+add(2026,10,29,'Report Card Term I (IX-XII)','ev-report');
+add(2027,3,17,'Report Card Term II (IX & XI)','ev-report');
+
+// SPECIAL
+add(2026,4,1,'School Opens (IV–X & XII)','ev-special');
+add(2026,6,11,'School Reopens (all classes)','ev-special');
+add(2026,8,1,'School Exhibition (Working Sat)','ev-special');
+add(2026,9,12,'Career Fair (Working Sat)','ev-special');
+add(2026,10,1,'Term II Begins','ev-special');
+add(2026,12,11,'Annual Day','ev-special');
+
+// READING PROGRAMME
+add(2026,6,11,'📚 Reading Plan Due — cycle starts','ev-reading');
+add(2026,8,31,'📚 Reading Prog Mid-Check','ev-reading');
+add(2026,10,31,'📚 Reading Prog Mid-Check','ev-reading');
+add(2026,12,31,'📚 Reading Prog Mid-Check','ev-reading');
+add(2027,1,31,'📚 Reading Report Due — cycle ends','ev-reading');
+
+// INTER-HOUSE COMPETITIONS (actual dates from document)
+// April
+add(2026,4,16,'🦅 Doodle Art – Save Earth (9,10,12)','ev-house');
+add(2026,4,21,'🦅 Chess (9,10,12)','ev-house');
+add(2026,4,24,'🦅 TED Talk – Save Earth','ev-house');
+add(2026,4,24,'🦅 Chess (6-8)','ev-house');
+// June
+add(2026,6,17,'🦅 Poster Making – Save Environment (6-8)','ev-house');
+add(2026,6,18,'🦅 Story Writing – Save Environment (9-12)','ev-house');
+add(2026,6,19,'🦅 Yoga (6-8)','ev-house');
+// July
+add(2026,7,9,'🦅 Cryptic Crossword (9-12)','ev-house');
+add(2026,7,10,'🦅 Shloka Recitation (6-8)','ev-house');
+add(2026,7,16,'🦅 Group Dance (6-8)','ev-house');
+add(2026,7,27,'🦅 Table Tennis (9-12)','ev-house');
+add(2026,7,28,'🦅 Table Tennis (6-8)','ev-house');
+// August
+add(2026,8,5,'🦅 Debate (9-12)','ev-house');
+add(2026,8,7,'🦅 Musical Band (9-12)','ev-house');
+add(2026,8,17,'🦅 Palette of Poetry – Art & Poetry (6-8)','ev-house');
+add(2026,8,21,'🦅 Badminton (6-12)','ev-house');
+add(2026,8,26,'🦅 STEM Model Making (6-8)','ev-house');
+add(2026,8,27,'🦅 Radio Jockey (9-12)','ev-house');
+// September
+add(2026,9,23,'🦅 Street Play – Hindi (6-8)','ev-house');
+// October
+add(2026,10,19,'🦅 Football (6-8)','ev-house');
+add(2026,10,21,'🦅 Idea to Impact – Advertisement (6-8)','ev-house');
+add(2026,10,22,'🦅 Football (9-12)','ev-house');
+add(2026,10,23,'🦅 What\'s the Good Word (6-8)','ev-house');
+add(2026,10,26,'🦅 Solo Singing (9-12)','ev-house');
+// December
+add(2026,12,22,'🦅 Basketball – Girls (6-12)','ev-house');
+add(2026,12,23,'🦅 Math Rap Battle (6-8)','ev-house');
+// January
+add(2027,1,20,'🦅 Marathi Speech (6-8)','ev-house');
+add(2027,1,22,'🦅 Extempore (9-12)','ev-house');
+// February
+add(2027,2,10,'🦅 Story Telling (6-8)','ev-house');
+
+// ── BUILD LOOKUP MAP ───────────────────────────────────────────────
+const eventMap = {};
+EVENTS.forEach(ev => {
+  const dow = new Date(ev.date).getDay();
+  if(dow===0) return; // skip Sundays for all preset events
+  if(!eventMap[ev.date]) eventMap[ev.date]=[];
+  eventMap[ev.date].push(ev);
+});
+
+// ── MODAL STATE ────────────────────────────────────────────────────
+let activeDate = null;
+
+function openModal(dateStr, dow) {
+  if(dow===0) return; // no editing on Sundays
+  activeDate = dateStr;
+  const d = new Date(dateStr+'T00:00:00');
+  const label = d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('modal-title').textContent = '✏️ ' + label;
+  const existing = (userNotes[dateStr]||[]).map(n=>n.text).join('\n');
+  document.getElementById('modal-text').value = existing;
+  const firstType = (userNotes[dateStr]||[{type:'ev-custom'}])[0].type;
+  document.getElementById('modal-type').value = firstType;
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('modal-text').focus(),80);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  activeDate = null;
+}
+
+function handleOverlayClick(e) {
+  if(e.target.id==='modal') closeModal();
+}
+
+function saveNote() {
+  if(!activeDate) return;
+  const text = document.getElementById('modal-text').value.trim();
+  const type = document.getElementById('modal-type').value;
+  if(text) {
+    // Split by newlines so each line becomes its own pill
+    const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+    userNotes[activeDate] = lines.map(l=>({text:l,type}));
+  } else {
+    delete userNotes[activeDate];
+  }
+  saveNotes(userNotes);
+  refreshCell(activeDate);
+  closeModal();
+}
+
+function clearDayNotes() {
+  if(!activeDate) return;
+  delete userNotes[activeDate];
+  saveNotes(userNotes);
+  refreshCell(activeDate);
+  closeModal();
+}
+
+function clearAllCustom() {
+  if(!confirm('Clear ALL your personal notes from the calendar?')) return;
+  userNotes = {};
+  saveNotes(userNotes);
+  document.querySelectorAll('.custom-events-wrapper').forEach(w=>{ w.innerHTML=''; });
+}
+
+function refreshCell(dateStr) {
+  const cell = document.querySelector(`[data-date="${dateStr}"]`);
+  if(!cell) return;
+  const wrapper = cell.querySelector('.custom-events-wrapper');
+  if(!wrapper) return;
+  wrapper.innerHTML = '';
+  (userNotes[dateStr]||[]).forEach(n=>{
+    const p = document.createElement('span');
+    p.className='event-pill '+n.type;
+    p.textContent = '✏️ '+n.text;
+    wrapper.appendChild(p);
+  });
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────
+const MONTHS = [
+  {y:2026,m:4, name:'April 2026',    term:'Term I'},
+  {y:2026,m:5, name:'May 2026',      term:'Term I'},
+  {y:2026,m:6, name:'June 2026',     term:'Term I'},
+  {y:2026,m:7, name:'July 2026',     term:'Term I'},
+  {y:2026,m:8, name:'August 2026',   term:'Term I'},
+  {y:2026,m:9, name:'September 2026',term:'Term I'},
+  {y:2026,m:10,name:'October 2026',  term:'Term I → II'},
+  {y:2026,m:11,name:'November 2026', term:'Term II'},
+  {y:2026,m:12,name:'December 2026', term:'Term II'},
+  {y:2027,m:1, name:'January 2027',  term:'Term II'},
+  {y:2027,m:2, name:'February 2027', term:'Term II'},
+  {y:2027,m:3, name:'March 2027',    term:'Term II'},
+];
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const root = document.getElementById('calendar-root');
+
+MONTHS.forEach(({y,m,name,term})=>{
+  const card = document.createElement('div');
+  card.className='month-card';
+
+  // header
+  const hdr = document.createElement('div');
+  hdr.className='month-header';
+  hdr.innerHTML=`<h2>${name}</h2><span class="term-badge">${term}</span>`;
+  card.appendChild(hdr);
+
+  // grid
+  const grid = document.createElement('div');
+  grid.className='cal-grid';
+
+  DAY_NAMES.forEach((dn,i)=>{
+    const dh=document.createElement('div');
+    dh.className='day-header'+(i===0?' sun-hdr':i===6?' sat-hdr':'');
+    dh.textContent=dn;
+    grid.appendChild(dh);
+  });
+
+  const firstDay=new Date(y,m-1,1).getDay();
+  const daysInMonth=new Date(y,m,0).getDate();
+  for(let i=0;i<firstDay;i++){
+    const e=document.createElement('div'); e.className='day-cell empty'; grid.appendChild(e);
+  }
+
+  const monthEvents=[];
+
+  for(let day=1;day<=daysInMonth;day++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const dow=new Date(y,m-1,day).getDay();
+    const isVac=VACATIONS[ds];
+    const isHol=HOLIDAYS[ds];
+    const evs=eventMap[ds]||[];
+
+    const cell=document.createElement('div');
+    cell.className='day-cell';
+    cell.dataset.date=ds;
+    if(dow===0) cell.classList.add('sunday');
+    else if(dow===6) cell.classList.add('saturday');
+    if(isVac) cell.classList.add('vacation');
+    else if(isHol) cell.classList.add('holiday');
+
+    // click to edit (not Sundays)
+    if(dow!==0) cell.addEventListener('click',()=>openModal(ds,dow));
+
+    const numSpan=document.createElement('span');
+    numSpan.className='day-num';
+    numSpan.textContent=day;
+    cell.appendChild(numSpan);
+
+    if(isVac && !isHol){
+      const vl=document.createElement('span');
+      vl.className='vacation-lbl';
+      vl.textContent='🏖 Vacation';
+      cell.appendChild(vl);
+    }
+    if(isHol && dow!==0){
+      const hl=document.createElement('span');
+      hl.className='event-pill ev-holiday';
+      hl.textContent='🎉 '+HOLIDAYS[ds];
+      cell.appendChild(hl);
+      if(!monthEvents.find(e=>e.label===HOLIDAYS[ds]))
+        monthEvents.push({label:'🎉 '+HOLIDAYS[ds],type:'ev-holiday'});
+    }
+
+    // preset events (Sundays already filtered in eventMap)
+    evs.forEach(ev=>{
+      const pill=document.createElement('span');
+      pill.className='event-pill '+ev.type;
+      pill.textContent=ev.label;
+      cell.appendChild(pill);
+      if(!monthEvents.find(e=>e.label===ev.label&&e.type===ev.type))
+        monthEvents.push({label:ev.label,type:ev.type});
+    });
+
+    // user notes
+    const customWrap=document.createElement('div');
+    customWrap.className='custom-events-wrapper';
+    (userNotes[ds]||[]).forEach(n=>{
+      const p=document.createElement('span');
+      p.className='event-pill '+n.type;
+      p.textContent='✏️ '+n.text;
+      customWrap.appendChild(p);
+    });
+    cell.appendChild(customWrap);
+
+    grid.appendChild(cell);
+  }
+
+  const total=firstDay+daysInMonth;
+  const rem=total%7===0?0:7-(total%7);
+  for(let i=0;i<rem;i++){
+    const e=document.createElement('div'); e.className='day-cell empty'; grid.appendChild(e);
+  }
+  card.appendChild(grid);
+
+  // events summary
+  if(monthEvents.length>0){
+    const el=document.createElement('div');
+    el.className='month-events-list';
+    const h4=document.createElement('h4');
+    h4.textContent='Key events this month';
+    el.appendChild(h4);
+    const seen=new Set();
+    monthEvents.forEach(ev=>{
+      if(seen.has(ev.label)) return;
+      seen.add(ev.label);
+      const item=document.createElement('div');
+      item.className='event-list-item';
+      item.innerHTML=`<div class="eli-dot ${ev.type}"></div><span>${ev.label}</span>`;
+      el.appendChild(item);
+    });
+    card.appendChild(el);
+  }
+
+  const hint=document.createElement('div');
+  hint.className='edit-hint';
+  hint.textContent='Click any date to add a note';
+  card.appendChild(hint);
+
+  root.appendChild(card);
+});
+</script>
+</body>
+</html>
